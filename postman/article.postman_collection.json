@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "Sharing Vision - Article API",
+    "description": "Run in order. Create captures article_id from Location. Delete permanently removes that article.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "article_id",
+      "value": "1"
+    },
+    {
+      "key": "limit",
+      "value": "10"
+    },
+    {
+      "key": "offset",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create article",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/article/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Panduan Membuat Artikel dengan Golang\",\n  \"content\": \"Artikel ini menjelaskan cara membuat layanan artikel menggunakan Golang dan MySQL. Setiap permintaan diperiksa sebelum disimpan agar judul, isi, kategori, dan status sesuai ketentuan. Pengujian API dilakukan melalui Postman untuk memastikan semua endpoint berjalan dengan baik.\",\n  \"category\": \"Teknologi\",\n  \"status\": \"publish\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) { const location = pm.response.headers.get(\"Location\"); if (location) pm.collectionVariables.set(\"article_id\", location.split(\"/\").pop()); }",
+              "pm.test(\"Empty object\", () => pm.expect(pm.response.json()).to.eql({}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List articles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/article/{{limit}}/{{offset}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Array response\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get article",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/article/{{article_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Article fields\", () => pm.expect(pm.response.json()).to.have.all.keys(\"title\", \"content\", \"category\", \"status\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update article",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/article/{{article_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Panduan Membuat Artikel dengan Golang\",\n  \"content\": \"Artikel ini menjelaskan cara membuat layanan artikel menggunakan Golang dan MySQL. Setiap permintaan diperiksa sebelum disimpan agar judul, isi, kategori, dan status sesuai ketentuan. Pengujian API dilakukan melalui Postman untuk memastikan semua endpoint berjalan dengan baik.\",\n  \"category\": \"Teknologi\",\n  \"status\": \"draft\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Empty object\", () => pm.expect(pm.response.json()).to.eql({}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete article",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/article/{{article_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Empty object\", () => pm.expect(pm.response.json()).to.eql({}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

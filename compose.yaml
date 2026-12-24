@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-${DB_PASSWORD:?Set DB_PASSWORD in .env}}"
+      MYSQL_DATABASE: "${DB_NAME:-article}"
+      MYSQL_USER: "${DB_USER:-article}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
+    # MySQL creates root separately and rejects MYSQL_USER=root.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ "$$MYSQL_USER" = root ]; then
+          unset MYSQL_USER MYSQL_PASSWORD
+        fi
+        exec docker-entrypoint.sh mysqld
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - article_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysqladmin ping -h localhost -u root --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  article_data:
