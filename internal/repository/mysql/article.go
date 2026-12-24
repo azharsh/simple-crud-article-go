@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 
 	"backend/internal/domain"
 	"backend/internal/service"
@@ -23,7 +24,7 @@ func (r *ArticleRepository) Create(ctx context.Context, v domain.Article) (int64
 	return result.LastInsertId()
 }
 func (r *ArticleRepository) List(ctx context.Context, limit, offset int64) ([]domain.Article, error) {
-	rows, err := r.db.QueryContext(ctx, "SELECT title, content, category, status FROM posts ORDER BY id ASC LIMIT ? OFFSET ?", limit, offset)
+	rows, err := r.db.QueryContext(ctx, "SELECT title, content, category, status, id, UNIX_TIMESTAMP(created_date) FROM posts ORDER BY id ASC LIMIT ? OFFSET ?", limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -31,9 +32,11 @@ func (r *ArticleRepository) List(ctx context.Context, limit, offset int64) ([]do
 	articles := make([]domain.Article, 0)
 	for rows.Next() {
 		var v domain.Article
-		if err := rows.Scan(&v.Title, &v.Content, &v.Category, &v.Status); err != nil {
+		var timestamp int64
+		if err := rows.Scan(&v.Title, &v.Content, &v.Category, &v.Status, &v.ID, &timestamp); err != nil {
 			return nil, err
 		}
+		v.Date = time.Unix(timestamp, 0).UTC().Format(time.RFC3339)
 		articles = append(articles, v)
 	}
 	if err := rows.Err(); err != nil {

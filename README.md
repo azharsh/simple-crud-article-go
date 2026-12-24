@@ -51,7 +51,7 @@ POST dan PUT menerima JSON dengan `Content-Type: application/json`:
 
 Semua field wajib. Title minimal 20 dan maksimal 200 karakter; content minimal 200 karakter; category minimal 3 dan maksimal 100 karakter. Validasi panjang minimum mengabaikan spasi awal/akhir dan menghitung karakter Unicode. Content dibatasi 65535 byte sesuai kapasitas MySQL TEXT. Status hanya `publish`, `draft`, atau `thrash` (ejaan mengikuti soal, huruf kecil).
 
-PUT mengganti seluruh field; mengirim nilai yang sama tetap sukses. DELETE menghapus permanen. Status `thrash` hanya nilai status dan tetap ditampilkan pada GET. Pagination memakai offset jumlah baris (mulai 0), limit positif, dan urutan ID naik. Hasil kosong adalah `[]`. Objek respons hanya memuat title, content, category, status sesuai soal; ID artikel baru tersedia di header Location.
+PUT mengganti seluruh field; mengirim nilai yang sama tetap sukses. DELETE menghapus permanen. Status `thrash` hanya nilai status dan tetap ditampilkan pada GET. Pagination memakai offset jumlah baris (mulai 0), limit positif, dan urutan ID naik. Hasil kosong adalah `[]`. Detail memuat title, content, category, dan status. Daftar juga memuat id dan date (waktu pembuatan UTC). ID artikel baru tersedia di header Location.
 
 Kesalahan: 400 untuk JSON/validasi/parameter salah, 404 untuk artikel tidak ditemukan, 405 untuk method tidak didukung, 413 jika body melebihi 1 MiB, 415 jika Content-Type tidak sesuai, 500 untuk kegagalan database. Pesan internal database hanya dicatat di log.
 

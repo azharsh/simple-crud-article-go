@@ -31,7 +31,7 @@ func Load() Config {
 			Password: env("DB_PASSWORD", ""),
 			Name:     env("DB_NAME", "article"),
 		},
-		HTTPAddress: env("HTTP_ADDR", ":8080"),
+		HTTPAddress: env("HTTP_ADDR", ":"+env("PORT", "8080")),
 	}
 }
 

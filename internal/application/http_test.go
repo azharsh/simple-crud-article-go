@@ -19,6 +19,10 @@ func validArticle() domain.Article {
 func TestEndpoints(t *testing.T) {
 	v := validArticle()
 	payload, _ := json.Marshal(v)
+	listed := v
+	listed.ID = 42
+	listed.Date = "2026-01-01T00:00:00Z"
+	listPayload, _ := json.Marshal([]domain.Article{listed})
 	columns := []string{"title", "content", "category", "status"}
 	tests := []struct {
 		name, method, path, body string
@@ -29,8 +33,8 @@ func TestEndpoints(t *testing.T) {
 		{"create", "POST", "/article/", string(payload), 201, "{}", func(m sqlmock.Sqlmock) {
 			m.ExpectExec("INSERT INTO posts").WithArgs(v.Title, v.Content, v.Category, v.Status).WillReturnResult(sqlmock.NewResult(7, 1))
 		}},
-		{"list", "GET", "/article/10/2", "", 200, "[" + string(payload) + "]", func(m sqlmock.Sqlmock) {
-			m.ExpectQuery("SELECT title.*ORDER BY id ASC LIMIT \\? OFFSET \\?").WithArgs(int64(10), int64(2)).WillReturnRows(sqlmock.NewRows(columns).AddRow(v.Title, v.Content, v.Category, v.Status))
+		{"list", "GET", "/article/10/2", "", 200, string(listPayload), func(m sqlmock.Sqlmock) {
+			m.ExpectQuery("SELECT title.*ORDER BY id ASC LIMIT \\? OFFSET \\?").WithArgs(int64(10), int64(2)).WillReturnRows(sqlmock.NewRows(append(columns, "id", "timestamp")).AddRow(v.Title, v.Content, v.Category, v.Status, 42, 1767225600))
 		}},
 		{"empty list", "GET", "/article/10/0", "", 200, "[]", func(m sqlmock.Sqlmock) {
 			m.ExpectQuery("SELECT title").WithArgs(int64(10), int64(0)).WillReturnRows(sqlmock.NewRows(columns))
